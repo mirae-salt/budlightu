@@ -3,7 +3,7 @@
 import { Fragment, useEffect, useState } from 'react'
 import { isReimbursementLine } from '@/lib/receipt-badge'
 import { INVOICE_GENERATE_DAY } from '@/lib/cycle-schedule'
-import { sendEligibleAt, windowStartedAt } from '@/lib/business-days'
+import { isSendable } from '@/lib/invoice-sendable'
 import { TopBar } from '../_components/TopBar'
 import { Toast, type ToastNotice } from '../_components/Toast'
 import { reasonProblem } from '@/lib/reason'
@@ -460,28 +460,16 @@ export default function InvoiceBatch() {
    * carrying an open objection, and a button still promising 12 would report a screen
    * of blocked rows and teach Robin to ignore the result.
    *
-   * Recomputed here from the same three rules the server enforces. When they disagree
+   * lib/invoice-sendable mirrors the rules the server enforces. When they disagree
    * the server wins: it refuses, and the toast names each one.
    */
   const disputedInvoiceIds = new Set(disputes.map(d => d.invoice_id))
-  const sendableSelected = selectedDrafts.filter(inv => {
-    /*
-     * Each rule gets its own line and returns, rather than being &&-ed into one
-     * expression after the fact.
-     *
-     * It was written as `start && ... && waitOver`, with waitOver computed on the line
-     * above as `sendEligibleAt(start!)`. The `!` silenced the type checker and the call
-     * still ran when start was null, so `null.getTime()` threw and took the whole page
-     * down the moment anyone selected an unreleased draft in a live cohort -- which is
-     * all 55 of September's. Ordering an expression is not the same as guarding a call.
-     */
-    const start = windowStartedAt(inv.released_at)
-    if (!start) return false
-    if (disputedInvoiceIds.has(inv.id)) return false
-    // Mirrors the server: a cohort that is not live waives the wait, so the count on the
-    // button matches what pressing it will actually send.
-    return inv.sendMode !== 'live' || Date.now() >= sendEligibleAt(start).getTime()
-  })
+  const sendableSelected = selectedDrafts.filter(inv => isSendable({
+    released_at: inv.released_at,
+    accepted_at: inv.accepted_at,
+    sendMode: inv.sendMode,
+    hasOpenQuestion: disputedInvoiceIds.has(inv.id)
+  }))
   const heldSelected = selectedDrafts.filter(inv => !sendableSelected.includes(inv))
 
   async function releaseSelected() {

@@ -1,29 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { windowStartedAt, sendEligibleAt } from '../lib/business-days'
-
-/**
- * The rule the "Send to accounts payable" button counts with, as a function.
- *
- * It lived only inside a .filter() on /admin/invoices, written as one &&-ed expression
- * with a `sendEligibleAt(start!)` computed before the null check could short-circuit it.
- * The `!` satisfied the type checker, `null.getTime()` threw in the browser, and the
- * whole page went down the moment anyone selected an unreleased draft in a live cohort.
- * Nothing could catch that, because nothing could call it.
- */
-export type SendableInput = {
-  released_at: string | null
-  accepted_at: string | null
-  sendMode: string | null
-  hasOpenQuestion: boolean
-}
-
-export function isSendable(inv: SendableInput, now = Date.now()): boolean {
-  const start = windowStartedAt(inv.released_at)
-  if (!start) return false
-  if (inv.hasOpenQuestion) return false
-  if (inv.accepted_at) return true
-  return inv.sendMode !== 'live' || now >= sendEligibleAt(start).getTime()
-}
+import { isSendable } from '../lib/invoice-sendable'
 
 const released = '2026-09-16T13:00:00Z'
 const dayLater = Date.parse('2026-09-17T13:00:00Z')
@@ -52,6 +28,12 @@ describe('which invoices the AP button will actually send', () => {
       { released_at: released, accepted_at: '2026-09-16T13:30:00Z', sendMode: 'live', hasOpenQuestion: false },
       anHourLater
     )).toBe(true)
+  })
+
+  it('a confirmation does not override an open question or a missing release', () => {
+    const confirmed = { accepted_at: '2026-09-16T13:30:00Z', sendMode: 'live' }
+    expect(isSendable({ ...confirmed, released_at: released, hasOpenQuestion: true }, anHourLater)).toBe(false)
+    expect(isSendable({ ...confirmed, released_at: null, hasOpenQuestion: false }, anHourLater)).toBe(false)
   })
 
   it('a rehearsing cohort does not wait, but still has to be released', () => {
