@@ -42,7 +42,7 @@ export default function FaqPage() {
         <div className="surface">
           <h3 style={{ marginTop: 0 }}>When do I get paid?</h3>
           <p className="subtle" style={{ margin: 0 }}>
-            We prepare draft invoices on the {INVOICE_GENERATE_DAY}th. After approval, AP receives yours. Payment terms are <strong>net 15</strong> from AP receipt.
+            We prepare draft invoices on the {INVOICE_GENERATE_DAY}th and email you when yours is ready to check. On the My invoices page you can confirm it is correct, which lets it go to AP sooner, or tell us if something looks wrong. If we do not hear from you within 24 hours, it goes to AP as it stands. Payment terms are <strong>net 15</strong> from AP receipt.
           </p>
         </div>
 

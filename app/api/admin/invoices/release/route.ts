@@ -138,6 +138,7 @@ export async function POST(req: NextRequest) {
       type: 'invoice_review',
       title: 'Your invoice is ready to check',
       body: `Invoice ${inv.invoice_number ?? ''} is ready. Please look it over. `
+        + 'If it is correct, you can confirm it and it can go sooner. '
         + `If nothing comes back from you by ${deadlineLabel(sendEligibleAt(now))}, we send it as it stands.`,
       link: '/portal/invoices',
       period: inv.period

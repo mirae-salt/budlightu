@@ -18,6 +18,9 @@ describe('the review emails a BAM actually receives', () => {
     expect(m.html).toContain('$363.30')
     expect(m.html).toContain('Thursday, September 17 at 1:00 p.m. Eastern')
     expect(m.text).toContain('we send it to accounts payable as it stands')
+    // The BAM can confirm instead of waiting out the window, and both formats say so.
+    expect(m.text).toContain('you can confirm it')
+    expect(m.html).toContain('Confirm it is correct')
   })
 
   it('says "ready" rather than "attached" when nothing is attached', () => {
@@ -30,6 +33,9 @@ describe('the review emails a BAM actually receives', () => {
     expect(m.subject).toBe('Your September 2026 invoice has changed')
     expect(m.text).toContain('The total went from $363.30 to $403.30.')
     expect(m.html).toContain('The deadline has not changed')
+    // A correction clears an earlier confirmation, so the email asks for a new one.
+    expect(m.html).toContain('Confirm it is correct')
+    expect(m.text).toContain('that no longer counts')
   })
 
   it('a missing figure degrades to a sentence rather than printing $null', () => {

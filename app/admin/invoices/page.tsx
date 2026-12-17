@@ -1025,7 +1025,7 @@ export default function InvoiceBatch() {
               className="btn-ghost"
               onClick={releaseSelected}
               disabled={releasableSelected.length === 0 || releasing}
-              title="Step 1. Publishes these to the BAMs and starts their 24 hours to raise anything wrong. Nothing leaves Salt."
+              title="Step 1. Publishes these to the BAMs and starts their 24 hours to raise anything wrong or confirm it is correct. Nothing leaves Salt."
             >
               {releasing ? 'Releasing…' : `Step 1 · Release (${releasableSelected.length})`}
             </button>
@@ -1132,8 +1132,9 @@ export default function InvoiceBatch() {
               <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>
                 {/* Said here rather than only in the button title: this is the last screen
                     before the mail goes, and "cannot be undone" belongs where the decision is. */}
-                Sent mail cannot be recalled. Every one of these has been with its BAM for at
-                least 24 hours with nothing raised.
+                Sent mail cannot be recalled. Every one of these was released to its BAM and
+                has no open question. Each was either confirmed by the BAM or has waited out
+                its 24 hours (the wait does not apply to a cohort that is not live).
               </div>
             </div>
             <div style={{ display: 'flex', gap: 8 }}>
@@ -1262,16 +1263,16 @@ export default function InvoiceBatch() {
                         cannot act on yet, so the badge says which. Without it every draft
                         looks alike and "Approve selected" silently blocks half of them.
 
-                        A corrected one says so separately (0036): its clock restarted, and
-                        "WITH BAM" alone would look like the same invoice from yesterday
-                        that is nearly ready to go.
+                        A corrected one says so separately (0036): the figure moved, and
+                        "WITH BAM" alone would look like the same invoice from yesterday.
+                        The deadline does not move on a correction (lib/business-days.ts).
                       */
                       ? <span
                           className="badge badge-blue"
                           title={
                             inv.revised_at && new Date(inv.revised_at) > new Date(inv.released_at)
-                              ? `Corrected at ${new Date(inv.revised_at).toLocaleString()} after it was published, so the BAM's 24 hours restarted from then.`
-                              : `Published to the BAM at ${new Date(inv.released_at).toLocaleString()}. Can go to AP once their 24 hours are up.`
+                              ? `Corrected at ${new Date(inv.revised_at).toLocaleString()} after it was published. The BAM's deadline did not move, and any earlier confirmation was cleared.`
+                              : `Published to the BAM at ${new Date(inv.released_at).toLocaleString()}. Can go to AP once they confirm it or their 24 hours are up.`
                           }
                         >
                           {inv.revised_at && new Date(inv.revised_at) > new Date(inv.released_at)

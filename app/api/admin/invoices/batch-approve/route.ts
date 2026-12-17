@@ -215,7 +215,7 @@ export async function POST(req: NextRequest) {
       results.push({
         id: inv.id,
         invoice_number: inv.invoice_number,
-        blocked: 'not released to the BAM yet -- release it first, then send once their 24 hours are up'
+        blocked: 'not released to the BAM yet -- release it first, then send once they confirm it or their 24 hours are up'
       })
       continue
     }
@@ -247,7 +247,7 @@ export async function POST(req: NextRequest) {
       results.push({
         id: inv.id,
         invoice_number: inv.invoice_number,
-        blocked: `the BAM's 24 hours are not up yet -- this one can go out after ${eligibleAt.toISOString()}`
+        blocked: `the BAM has not confirmed it and their 24 hours are not up yet -- this one can go out after ${eligibleAt.toISOString()}, or as soon as they confirm`
       })
       continue
     }
