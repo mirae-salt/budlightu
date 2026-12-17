@@ -1,6 +1,7 @@
 'use client'
 import { Fragment, useEffect, useState } from 'react'
 import { browserClient } from '@/lib/supabase-browser'
+import { canConfirmInvoice } from '@/lib/invoice-confirm'
 
 type InvoiceRow = {
   id: string
@@ -338,11 +339,17 @@ export default function MyInvoices() {
           </span>
         )}
         {/*
-          The sign-off, and only on an invoice they raised something on. An invoice nobody
-          questioned still goes out on silence; this one does not, because the person who
-          said it was wrong is the one who says it is right now (0037).
+          The sign-off, on any released invoice. It used to appear only on one they had
+          raised something on; an invoice nobody questioned could only go out on silence,
+          so a BAM who was happy with theirs could not say so. Still optional, and still
+          held back while a question is unanswered (0037, lib/invoice-confirm.ts).
         */}
-        {inv.status === 'draft' && inv.thread && !isOpen(inv.thread) && !inv.accepted_at && (
+        {canConfirmInvoice({
+          status: inv.status,
+          released_at: inv.released_at,
+          accepted_at: inv.accepted_at,
+          hasOpenQuestion: isOpen(inv.thread)
+        }) && (
           <button
             className="btn-navy"
             style={{ padding: '5px 12px', fontSize: 12 }}
@@ -403,7 +410,8 @@ export default function MyInvoices() {
         {wasRevised(inv)
           ? `This was corrected on ${new Date(inv.revised_at as string).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}, so please look again. The deadline has not moved. `
           : ''}
-        If we do not hear from you by {closesLabel}, it goes to accounts payable as it stands.
+        If it is correct, you can confirm it and it can go sooner. If we do not hear from
+        you by {closesLabel}, it goes to accounts payable as it stands.
       </div>
     )
   }
@@ -683,9 +691,9 @@ export default function MyInvoices() {
  * alone would put "Being prepared" on the one invoice that is waiting on them.
  */
 function statusBadge(inv: InvoiceRow): string {
-  // Confirmed comes first: it is the only one of these that is finished.
-  if (inv.accepted_at && inv.status === 'draft') return 'green'
+  // An open question holds the invoice even if they confirmed it earlier, so it comes first.
   if (isOpen(inv.thread)) return 'yellow'
+  if (inv.accepted_at && inv.status === 'draft') return 'green'
   if (inv.status === 'draft' && wasRevised(inv)) return 'blue'
   if (inv.status === 'draft' && inv.released_at) return 'yellow'
   switch (inv.status) {
@@ -705,8 +713,8 @@ function statusText(inv: InvoiceRow): string {
    * directly under a line that said they had confirmed it. The badge is the part people
    * scan, so it was the part that was wrong.
    */
-  if (inv.accepted_at && inv.status === 'draft') return 'Confirmed, going to AP'
   if (isOpen(inv.thread)) return 'Your question is with us'
+  if (inv.accepted_at && inv.status === 'draft') return 'Confirmed, going to AP'
   // Said plainly, because the number they looked at yesterday is not the number now.
   if (inv.status === 'draft' && wasRevised(inv)) return 'Updated, please check again'
   if (inv.status === 'draft' && inv.released_at) return 'Please check by tomorrow'
