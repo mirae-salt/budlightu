@@ -315,8 +315,18 @@ function FlowPanel() {
           <strong>Manual preview:</strong> You can click <strong>PDF</strong> on any invoice to preview or download it at any time. This is just a preview and does not send anything.
         </div>
         <div className="info-box info-you" style={{ marginTop: 8 }}>
-          <strong style={{ color: 'var(--red, #ef4444)' }}>Your action:</strong> Review the generated invoices, then select the ones you want to send and hit <strong>Approve selected</strong>.
+          <strong style={{ color: 'var(--red, #ef4444)' }}>Your action:</strong> Review the generated invoices, then select them and hit <strong>Step 1 · Release</strong>.
+          That shows each BAM their invoice and, for a cohort in live mode, emails them to check it. Nothing goes to AP yet.
           See the <em>Admin actions</em> tab for what each button does.
+        </div>
+        <div className="info-box info-note" style={{ marginTop: 8 }}>
+          <strong>The BAM&apos;s check:</strong> Each BAM has 24 hours from release to look at their invoice. On their My invoices page they can press
+          {' '}<strong>Confirm it is correct</strong>, which lets you send it straight away, or <strong>Something looks wrong</strong>, which holds it until you answer them.
+          If they do neither, it becomes sendable when the 24 hours are up. If the 24 hours end on a Saturday or Sunday, it becomes sendable at the start of Monday.
+        </div>
+        <div className="info-box info-note" style={{ marginTop: 8 }}>
+          <strong>What you see:</strong> A released invoice shows <strong>WITH BAM</strong>. Once the BAM confirms, it shows <strong>CONFIRMED</strong>.
+          If you correct an invoice after releasing it, the deadline does not move, but the BAM has to confirm again.
         </div>
       </div>
 
@@ -326,7 +336,8 @@ function FlowPanel() {
           <span className="step-title">Invoices are sent to AP</span>
         </div>
         <p style={{ fontSize: 14, lineHeight: 1.7 }}>
-          After you approve, each invoice PDF is emailed to Accounts Payable (one email per invoice). A copy goes to SharePoint for records, and the BAM gets a copy too.
+          Select the invoices that are ready and hit <strong>2 · Send to AP</strong>. Each invoice PDF is emailed to Accounts Payable (one email per invoice). A copy goes to SharePoint for records, and the BAM gets a copy too.
+          An invoice is ready when the BAM has confirmed it or its 24 hours are up, and it has no open question. The button counts only the ready ones and says why the rest are held.
         </p>
         <div className="info-box info-note">
           <strong>Note:</strong> Right now the system is in test mode. It won&apos;t actually send emails until you turn on live mode in settings.
@@ -627,8 +638,13 @@ function AdminActionsPanel() {
               <td><span className="pill pill-red">No</span> Email is already delivered. You can void the invoice, but AP has the email.</td>
             </tr>
             <tr>
-              <td style={{ fontWeight: 600, whiteSpace: 'nowrap' }}>Approve selected</td>
-              <td>Marks selected draft invoices as approved, then sends each one to AP + archives to SharePoint + sends BAM copy. Same as clicking &quot;Send AP&quot; on each one.</td>
+              <td style={{ fontWeight: 600, whiteSpace: 'nowrap' }}>Step 1 · Release</td>
+              <td>Shows the selected draft invoices to their BAMs and starts their 24 hours. In a live cohort it also emails each BAM to check theirs. The BAM can confirm it is correct or raise a question. Nothing is sent to AP.</td>
+              <td><span className="pill pill-yellow">Partial</span> Nothing has gone to AP, but the BAM can see the invoice and may have been emailed.</td>
+            </tr>
+            <tr>
+              <td style={{ fontWeight: 600, whiteSpace: 'nowrap' }}>2 · Send to AP</td>
+              <td>Sends each selected invoice that is ready to AP + archives to SharePoint + sends BAM copy. Ready means released, no open question, and either confirmed by the BAM or past its 24 hours.</td>
               <td><span className="pill pill-red">No</span> All emails go out immediately. Void individual invoices after if needed.</td>
             </tr>
             <tr>
@@ -709,7 +725,7 @@ function AdminActionsPanel() {
             </tr>
             <tr>
               <td style={{ fontWeight: 700 }}>{INVOICE_GENERATE_DAY}th</td>
-              <td><strong>Invoices auto-generate.</strong> Review the batch, then approve and send.</td>
+              <td><strong>Invoices auto-generate.</strong> Review the batch and release it to the BAMs. Send each one to AP once its BAM confirms or 24 hours pass.</td>
               <td><span className="pill pill-yellow">You</span></td>
             </tr>
             <tr>
@@ -810,7 +826,9 @@ function EmailsPanel() {
     { trigger: 'Admin clicks "Flag & notify" on dashboard', to: 'Program manager', cc: 'Backup admin', subject: 'Low-spend alert: [BAM] — [month]', auto: false, note: 'Warning #2+ triggers reevaluation notice.' },
     { trigger: 'Admin sends warning to BAM (from dashboard)', to: 'BAM', cc: 'Program manager', subject: 'Spending reminder for [month]', auto: false, note: 'Friendly nudge about using the full $150 allowance.' },
     { trigger: 'BAM submits a support question', to: 'Program manager', subject: 'BLU Portal: support question from [BAM]', auto: true, note: 'YOU control how often: every question, once a day, or not at all. Set it on the Questions page.' },
-    { trigger: 'Invoice sent to AP', to: 'AP', cc: 'Program managers, BAM', subject: 'Invoice [INV-XX#] for [BAM]', auto: false, note: 'Triggered by admin batch-approve. 1 PDF per email.' },
+    { trigger: 'Invoice released to BAM', to: 'BAM', subject: 'Please check your [month] invoice', auto: false, note: 'Triggered by Step 1 · Release. Asks the BAM to confirm it is correct or say what is wrong within 24 hours.' },
+    { trigger: 'Invoice corrected after release', to: 'BAM', subject: 'Your [month] invoice has changed', auto: true, note: 'The deadline does not move. An earlier confirmation no longer counts.' },
+    { trigger: 'Invoice sent to AP', to: 'AP', cc: 'Program managers, BAM', subject: 'Invoice [INV-XX#] for [BAM]', auto: false, note: 'Triggered by 2 · Send to AP. 1 PDF per email.' },
     { trigger: 'BAM requests invoice copy', to: 'BAM', subject: 'Your BLU invoice copy', auto: true, note: 'Self-service from portal. Only works after email is verified.' },
     { trigger: 'BAM invited to cohort', to: 'BAM', subject: 'Welcome to Bud Light U', auto: false, note: 'Contains one-time onboarding link. Triggered by admin import.' },
   ]

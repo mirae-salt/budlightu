@@ -80,6 +80,8 @@ export function invoiceReleaseEmail(input: ReleaseEmailInput): ReviewEmail {
     `Please look it over. If anything is wrong, tell us by ${deadline} on the My invoices page.`,
     'There is a button there to send us a message about it.',
     '',
+    'If it is all correct, you can confirm it on the same page and it can go to accounts payable sooner.',
+    '',
     'If we do not hear from you by then, we send it to accounts payable as it stands.',
     '',
     portalUrl,
@@ -101,6 +103,11 @@ ${totalLabel ? `
     <p style="font-size: 15px; color: #333; line-height: 1.6;">
       Please look it over. If anything is wrong, tell us by <strong>${escapeHtml(deadline)}</strong>
       using the button on your invoice.
+    </p>
+
+    <p style="font-size: 15px; color: #333; line-height: 1.6;">
+      If it is all correct, press <strong>Confirm it is correct</strong> on your invoice and
+      it can go to accounts payable sooner.
     </p>
 
     <p style="font-size: 13px; color: #6b7280; line-height: 1.5;">
@@ -134,6 +141,9 @@ export function invoiceRevisedEmail(input: RevisedEmailInput): ReviewEmail {
     '',
     `Please check it again. The deadline has not changed: if anything is wrong, tell us by ${deadline}.`,
     '',
+    'If it is correct, confirm it on the My invoices page and it can go to accounts payable sooner.',
+    'If you confirmed the earlier amount, that no longer counts.',
+    '',
     'If we do not hear from you by then, we send it to accounts payable as it stands.',
     '',
     portalUrl,
@@ -153,6 +163,12 @@ export function invoiceRevisedEmail(input: RevisedEmailInput): ReviewEmail {
       ${attached ? 'The corrected copy is attached, and it is on your portal.' : 'It is on your portal.'}
       Please check it again. <strong>The deadline has not changed.</strong> If anything is
       wrong, tell us by <strong>${escapeHtml(deadline)}</strong>.
+    </p>
+
+    <p style="font-size: 15px; color: #333; line-height: 1.6;">
+      If it is correct, press <strong>Confirm it is correct</strong> on your invoice and it
+      can go to accounts payable sooner. If you confirmed the earlier amount, that no longer
+      counts.
     </p>
 
     <p style="font-size: 13px; color: #6b7280; line-height: 1.5;">
